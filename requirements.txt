@@ -1,0 +1,7 @@
+apache-airflow
+psycopg2-binary
+elasticsearch
+apache-airflow-providers-postgres>=5.0.0
+coverage
+pytest 
+pytest-cov

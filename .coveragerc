@@ -1,0 +1,10 @@
+[run]
+source = plugins, dags
+omit =
+    */tests/*
+    */__pycache__/*
+    */migrations/*
+
+[report]
+show_missing = true
+skip_covered = true
