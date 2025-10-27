@@ -145,8 +145,7 @@ def _strip_z_coordinates(coords):
     - Multi*: nested versions of above
     """
     if not coords:
-        return coords
-    
+        return coords    
     # Base case: coordinate pair [lon, lat] or [lon, lat, z]
     if isinstance(coords, (list, tuple)) and len(coords) >= 2:
         # Check if this is a coordinate pair (numbers)
@@ -188,13 +187,11 @@ def validate_geojson_for_elasticsearch(geojson_dict):
 def _validate_coordinates_2d(coords):
     """Validate that all coordinates are 2D (no Z values)"""
     if not coords:
-        return True
-    
+        return True    
     # Base case: coordinate pair
     if isinstance(coords, (list, tuple)) and len(coords) >= 2:
         if all(isinstance(c, (int, float)) for c in coords[:2]):
-            return len(coords) == 2  # Must be exactly 2D
-    
+            return len(coords) == 2  # Must be exactly 2D    
     # Recursive case
     if isinstance(coords, (list, tuple)):
         return all(_validate_coordinates_2d(c) for c in coords)

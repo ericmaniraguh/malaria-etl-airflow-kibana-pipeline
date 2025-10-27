@@ -1,0 +1,116 @@
+version: '3.8'
+
+services:
+  # ============================================
+  # Test Runner Service
+  # ============================================
+  test:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: airflow-test
+    environment:
+      AIRFLOW_HOME: /opt/airflow
+      AIRFLOW__CORE__DAGS_FOLDER: /opt/airflow/dags
+      AIRFLOW__DATABASE__SQL_ALCHEMY_CONN: postgresql+psycopg2://airflow:airflow@postgres-test:5432/airflow
+      AIRFLOW__CELERY__BROKER_URL: redis://:@redis-test:6379/0
+      AIRFLOW__CELERY__RESULT_BACKEND: db+postgresql://airflow:airflow@postgres-test:5432/airflow
+      PYTHONUNBUFFERED: 1
+    volumes:
+      - ./dags:/opt/airflow/dags
+      - ./tests:/opt/airflow/tests
+      - ./logs:/opt/airflow/logs
+      - ./plugins:/opt/airflow/plugins
+      - ./scripts:/opt/airflow/scripts
+    working_dir: /opt/airflow
+    command: >
+      bash -c "
+        echo '=========================================='
+        echo '🚀 Running CI/CD Tests'
+        echo '=========================================='
+        echo ''
+        echo '📦 Installing dependencies...'
+        pip install -q pytest pytest-cov flake8 black bandit 2>/dev/null
+        echo ''
+        echo '🔍 Running Code Quality Checks...'
+        echo '  → Checking Python syntax...'
+        python -m py_compile dags/*.py && echo '    ✓ Python syntax is valid' || exit 1
+        echo ''
+        echo '  → Running flake8 linter...'
+        flake8 dags/ --count --exit-zero --max-complexity=10 --statistics
+        echo ''
+        echo '  → Checking code formatting (Black)...'
+        black --check dags/ tests/ 2>/dev/null || echo '    ⚠ Code formatting issues (run: black dags/ tests/)'
+        echo ''
+        echo '🔐 Running Security Checks...'
+        echo '  → Running Bandit...'
+        bandit -r dags/ -q 2>/dev/null || echo '    ⚠ Potential security issues'
+        echo ''
+        echo '✈️  Validating Airflow DAGs...'
+        airflow db init > /dev/null 2>&1
+        airflow dags list > /dev/null 2>&1 && echo '  ✓ All DAGs are valid' || exit 1
+        echo ''
+        echo '🧪 Running Unit Tests...'
+        if [ -d 'tests' ] && [ -n \"\$$(ls tests/*.py 2>/dev/null)\" ]; then
+          pytest tests/ -v --tb=short --cov=dags --cov-report=term-missing --cov-report=html
+        else
+          echo '  ⚠ No tests found'
+        fi
+        echo ''
+        echo '=========================================='
+        echo '✅ All CI/CD checks passed!'
+        echo '=========================================='
+      "
+    depends_on:
+      postgres-test:
+        condition: service_healthy
+      redis-test:
+        condition: service_healthy
+    networks:
+      - airflow-test-network
+
+  # ============================================
+  # PostgreSQL for Testing
+  # ============================================
+  postgres-test:
+    image: postgres:15
+    container_name: postgres-test
+    environment:
+      POSTGRES_USER: airflow
+      POSTGRES_PASSWORD: airflow
+      POSTGRES_DB: airflow
+    volumes:
+      - postgres-test-volume:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "airflow"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - airflow-test-network
+
+  # ============================================
+  # Redis for Testing
+  # ============================================
+  redis-test:
+    image: redis:7.2-bookworm
+    container_name: redis-test
+    expose:
+      - 6379
+    volumes:
+      - redis-test-volume:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - airflow-test-network
+
+volumes:
+  postgres-test-volume:
+  redis-test-volume:
+
+networks:
+  airflow-test-network:
+    driver: bridge

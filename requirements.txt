@@ -1,7 +1,16 @@
 apache-airflow
 psycopg2-binary
 elasticsearch
-apache-airflow-providers-postgres>=5.0.0
+apache-airflow-providers-postgres
+apache-airflow-providers-postgres
 coverage
 pytest 
 pytest-cov
+flake8
+black 
+isort
+pytest 
+pytest-cov
+redis 
+python-dotenv
+pandas
