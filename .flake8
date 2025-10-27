@@ -1,0 +1,21 @@
+[flake8]
+max-line-length = 127
+max-complexity = 10
+exclude = 
+    .git,
+    __pycache__,
+    venv,
+    .venv,
+    env,
+    .env,
+    .pytest_cache,
+    .eggs,
+    *.egg-info,
+    .tox,
+    build,
+    dist,
+    migrations,
+    htmlcov,
+    .coverage,
+    airflow_home
+ignore = E203, W503, C901

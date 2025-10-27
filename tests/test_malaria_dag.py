@@ -7,10 +7,8 @@ Target: 90%+ coverage with comprehensive edge case testing
 import sys
 import os
 import pytest
-from unittest.mock import patch, MagicMock, call, PropertyMock
-from datetime import datetime, timedelta
+from unittest.mock import patch, MagicMock
 from airflow.models import DagBag
-from airflow.exceptions import AirflowSkipException
 
 # Ensure /opt/airflow is on sys.path
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))

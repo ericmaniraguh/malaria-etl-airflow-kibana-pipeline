@@ -1,0 +1,126 @@
+[build-system]
+requires = ["setuptools>=45", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "malaria-etl-airflow-kibana-pipeline"
+version = "1.0.0"
+description = "Apache Airflow ETL pipeline for malaria data analysis with Kibana visualization"
+readme = "README.md"
+requires-python = ">=3.10"
+license = {text = "MIT"}
+authors = [
+    {name = "Eric Maniraguha", email = "ericmaniraguha@gmail.com"}
+]
+keywords = ["airflow", "etl", "malaria", "data-pipeline", "kibana", "data-analysis"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Developers",
+    "Intended Audience :: Healthcare Industry",
+    "License :: OSI Approved :: MIT License",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Topic :: Software Development :: Libraries",
+    "Topic :: Scientific/Engineering",
+]
+
+dependencies = [
+    "apache-airflow==2.10.2",
+    "apache-airflow-providers-postgres",
+    "apache-airflow-providers-redis",
+    "pandas>=1.0.0",
+    "python-dotenv>=0.19.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=7.0.0",
+    "pytest-cov>=4.0.0",
+    "pytest-mock>=3.10.0",
+    "black>=22.0.0",
+    "flake8>=4.0.0",
+    "bandit>=1.7.0",
+    "safety>=2.0.0",
+    "isort>=5.0.0",
+    "coverage>=6.0.0",
+]
+
+[project.urls]
+Homepage = "https://github.com/ericmaniraguh/malaria-etl-airflow-kibana-pipeline"
+Repository = "https://github.com/ericmaniraguh/malaria-etl-airflow-kibana-pipeline.git"
+Issues = "https://github.com/ericmaniraguh/malaria-etl-airflow-kibana-pipeline/issues"
+
+[tool.setuptools]
+packages = ["dags", "tests"]
+
+[tool.black]
+line-length = 127
+target-version = ["py310"]
+extend-exclude = '''
+/(
+  \.git
+  | \.venv
+  | venv
+  | build
+  | dist
+  | migrations
+  | __pycache__
+)/
+'''
+
+[tool.pytest.ini_options]
+minversion = "7.0"
+testpaths = ["tests"]
+python_files = "test_*.py"
+python_classes = "Test*"
+python_functions = "test_*"
+addopts = "-v --strict-markers --tb=short --cov=dags --cov-report=html --cov-report=term-missing"
+filterwarnings = [
+    "ignore::DeprecationWarning",
+]
+markers = [
+    "unit: Unit tests",
+    "integration: Integration tests",
+    "slow: Slow running tests",
+]
+
+[tool.coverage.run]
+source = ["dags"]
+omit = [
+    "*/tests/*",
+    "*/migrations/*",
+    "*/conftest.py",
+]
+
+[tool.coverage.report]
+exclude_lines = [
+    "pragma: no cover",
+    "def __repr__",
+    "raise AssertionError",
+    "raise NotImplementedError",
+    "if __name__ == .__main__.:",
+    "if TYPE_CHECKING:",
+    "if typing.TYPE_CHECKING:",
+    "@abstractmethod",
+]
+precision = 2
+skip_covered = false
+
+[tool.coverage.html]
+directory = "htmlcov"
+
+[tool.isort]
+profile = "black"
+line_length = 127
+skip_gitignore = true
+known_first_party = ["dags"]
+known_third_party = ["airflow", "pandas", "redis"]
+
+[tool.mypy]
+python_version = "3.10"
+warn_return_any = false
+warn_unused_configs = true
+disallow_untyped_defs = false
+ignore_missing_imports = true

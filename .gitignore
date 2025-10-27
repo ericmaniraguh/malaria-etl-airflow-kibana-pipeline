@@ -229,3 +229,8 @@ env_airflow/
 
 logs
 env_airflow
+
+
+.dockerignore
+docker-compose.override.yml
+docker-compose.local.yml
